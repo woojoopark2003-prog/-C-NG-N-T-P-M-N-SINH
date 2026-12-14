@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Sinh Học 11 - Cuối Kỳ I (2026 - 2027)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 3px solid #059669;
+            color: #059669;
+            font-weight: 700;
+        }
+        /* Hiệu ứng chuyển động mượt */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng (Sticky Header) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Logo & Tiêu đề -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-200 shrink-0">
+                        <i data-lucide="dna" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">
+                            ÔN TẬP SINH HỌC 11 – CUỐI KỲ I
+                        </h1>
+                        <p class="text-xs text-slate-500 font-medium">Năm học 2026 – 2027 • Chuẩn cấu trúc đề mới</p>
+                    </div>
+                </div>
+
+                <!-- Bộ điều khiển chế độ & Hành động -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Chuyển đổi chế độ Luyện tập / Thi thử -->
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button id="btn-mode-practice" onclick="setMode('practice')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+                            <span>Luyện tập</span>
+                        </button>
+                        <button id="btn-mode-exam" onclick="setMode('exam')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                            <span>Thi thử (45p)</span>
+                        </button>
+                    </div>
+
+                    <!-- Đồng hồ đếm ngược (Chỉ hiện khi Thi thử) -->
+                    <div id="timer-box" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono text-sm font-bold">
+                        <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+                        <span id="timer-display">45:00</span>
+                    </div>
+
+                    <!-- Nút Trộn đề / Làm lại -->
+                    <button onclick="openResetModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 border border-slate-200" title="Xáo trộn lại đáp án và làm lại từ đầu">
+                        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                        <span>Trộn đề & Làm lại</span>
+                    </button>
+
+                    <!-- Nút Nộp bài / Chấm điểm -->
+                    <button id="btn-submit-all" onclick="submitAll()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Chấm điểm</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh tiến độ & Thống kê nhanh -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3 flex-1">
+                    <span class="text-xs font-semibold text-slate-600 whitespace-nowrap">Tiến độ: <span id="progress-text" class="text-emerald-600 font-bold">0/53 ý</span></span>
+                    <div class="w-full max-w-xs bg-slate-200 rounded-full h-2 overflow-hidden">
+                        <div id="progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 text-xs">
+                    <span class="text-slate-600">Điểm trắc nghiệm: <strong id="score-display" class="text-indigo-600 text-sm">0.00</strong> / 10.0</span>
+                    <span id="status-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Đang luyện tập</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs chuyển đổi giữa 4 phần -->
+        <nav class="max-w-6xl mx-auto px-4 flex overflow-x-auto no-scrollbar border-t border-slate-100 bg-slate-50/70">
+            <button onclick="switchTab('all')" id="tab-all" class="tab-btn tab-active px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition">
+                Tất cả các phần
+            </button>
+            <button onclick="switchTab('part1')" id="tab-part1" class="tab-btn px-4 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                Phần I: Nhiều lựa chọn (27)
+            </button>
+            <button onclick="switchTab('part2')" id="tab-part2" class="tab-btn px-4 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                Phần II: Đúng / Sai (5)
+            </button>
+            <button onclick="switchTab('part3')" id="tab-part3" class="tab-btn px-4 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                Phần III: Trả lời ngắn (6)
+            </button>
+            <button onclick="switchTab('part4')" id="tab-part4" class="tab-btn px-4 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                Phần IV: Tự luận (5)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Hộp thông báo kết quả tổng hợp (Hiện sau khi bấm Chấm điểm) -->
+    <div id="result-banner" class="hidden max-w-6xl mx-auto w-full px-4 mt-5 fade-in">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shrink-0">
+                    <i data-lucide="award" class="w-8 h-8 text-yellow-300"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold">Kết quả bài làm của bạn</h2>
+                    <p id="result-summary-text" class="text-emerald-100 text-sm mt-0.5">Bạn đã hoàn thành bài kiểm tra. Hãy xem chi tiết đáp án và giải thích bên dưới.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 bg-white/15 px-5 py-3 rounded-xl border border-white/20 shrink-0">
+                <div class="text-center">
+                    <div class="text-xs uppercase tracking-wider text-emerald-100">Tổng điểm (Thang 10)</div>
+                    <div id="final-score-big" class="text-3xl font-black text-yellow-300">0.00</div>
+                </div>
+                <div class="h-10 w-px bg-white/25"></div>
+                <div class="text-xs space-y-1 text-emerald-50">
+                    <div>Phần I: <strong id="res-p1">0/27</strong> câu</div>
+                    <div>Phần II: <strong id="res-p2">0/20</strong> ý</div>
+                    <div>Phần III: <strong id="res-p3">0/6</strong> câu</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nội dung chính -->
+    <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1 space-y-8">
+
+        <!-- PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN -->
+        <section id="section-part1" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide mb-1">Phần I</span>
+                    <h2 class="text-lg font-bold text-slate-800">Trắc nghiệm nhiều lựa chọn (27 câu)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Thí sinh trả lời từ Câu 1 đến Câu 27. Mỗi câu hỏi thí sinh chỉ chọn một phương án. <em>(Các đáp án A, B, C, D đã được tự động xáo trộn ngẫu nhiên).</em></p>
+                </div>
+                <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-center">
+                    Thang điểm: 0.2đ / câu
+                </div>
+            </div>
+            <div id="part1-container" class="space-y-4"></div>
+        </section>
+
+        <!-- PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI -->
+        <section id="section-part2" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wide mb-1">Phần II</span>
+                    <h2 class="text-lg font-bold text-slate-800">Trắc nghiệm Đúng / Sai (5 câu)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai. (Đúng 1 ý: 0.1đ; 2 ý: 0.25đ; 3 ý: 0.5đ; 4 ý: 1.0đ).</p>
+                </div>
+                <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-center">
+                    Tối đa: 1.0đ / câu
+                </div>
+            </div>
+            <div id="part2-container" class="space-y-5"></div>
+        </section>
+
+        <!-- PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN -->
+        <section id="section-part3" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wide mb-1">Phần III</span>
+                    <h2 class="text-lg font-bold text-slate-800">Trắc nghiệm Trả lời ngắn (6 câu)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Thí sinh điền giá trị số tương ứng vào ô trống (chấp nhận cả dấu phẩy hoặc dấu chấm thập phân).</p>
+                </div>
+                <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-center">
+                    Thang điểm: 0.25đ / câu
+                </div>
+            </div>
+            <div id="part3-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- PHẦN IV: TỰ LUẬN -->
+        <section id="section-part4" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wide mb-1">Phần IV (Mục III trong đề cương)</span>
+                    <h2 class="text-lg font-bold text-slate-800">Câu hỏi Tự luận (5 câu)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Tự nháp ý chính hoặc gõ câu trả lời của bạn, sau đó bấm <strong>"Xem gợi ý đáp án"</strong> để đối chiếu với đáp án chuẩn của đề cương.</p>
+                </div>
+                <button onclick="toggleAllEssays()" id="btn-toggle-all-essays" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition self-start sm:self-center">
+                    Hiện tất cả đáp án tự luận
+                </button>
+            </div>
+            <div id="part4-container" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Hệ thống ôn tập trực tuyến • Đề cương Kiểm tra Cuối kỳ I môn Sinh học lớp 11 (2026 – 2027)</p>
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-emerald-600 hover:underline font-semibold flex items-center gap-1">
+                <span>Lên đầu trang</span>
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal xác nhận làm lại / trộn đề (Thay thế confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Trộn đề & Làm lại từ đầu?</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                Tất cả các câu trả lời hiện tại sẽ được xóa sạch, đồng thời thứ tự đáp án <strong>A, B, C, D</strong> ở Phần I sẽ được xáo trộn ngẫu nhiên lại để bạn luyện tập khách quan hơn.
+            </p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    Hủy bỏ
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                    Đồng ý trộn đề
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo nhỏ gọn (Thay thế alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in">
+        <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Thông báo</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // DỮ LIỆU ĐỀ CƯƠNG ÔN TẬP SINH HỌC 11 - CUỐI KỲ I (2026 - 2027)
+        // =========================================================================
+
+        // Phần I: 27 câu trắc nghiệm (Trong dữ liệu gốc, options[0] là đáp án đúng)
+        const rawPart1Data = [
+            {
+                id: 1,
+                question: "Khi nói về các dấu hiệu đặc trưng của quá trình trao đổi chất và chuyển hóa năng lượng ở sinh vật, có bao nhiêu phát biểu sau đây đúng?<br>(1) Chất dinh dưỡng và năng lượng từ môi trường sẽ được thu nhận nhờ các cơ quan chuyên biệt.<br>(2) Chất dinh dưỡng qua hấp thụ sẽ được sử dụng hoàn toàn trực tiếp.<br>(3) Tế bào không sử dụng các nguyên liệu nhận được để tổng hợp chất hữu cơ tham gia kiến tạo cơ thể và dự trữ năng lượng.<br>(4) Các chất không được tế bào sử dụng sẽ được tái hấp thu.",
+                options: ["1.", "2.", "3.", "4."],
+                explanation: "Chỉ có phát biểu (1) đúng. (2) sai vì chất dinh dưỡng còn qua biến đổi/tổng hợp; (3) sai vì tế bào có sử dụng nguyên liệu để tổng hợp chất hữu cơ; (4) sai vì các chất không được sử dụng sẽ được thải ra ngoài."
+            },
+            {
+                id: 2,
+                question: "Dấu hiệu nào sau đây <strong>không</strong> thuộc các dấu hiệu đặc trưng của quá trình trao đổi chất và chuyển hóa năng lượng ở sinh vật?",
+                options: [
+                    "Sinh sản vô tính để tạo ra các cá thể mới có bộ nhiễm sắc thể giống hệt mẹ.",
+                    "Thu nhận các chất từ môi trường và vận chuyển các chất trong cơ thể.",
+                    "Biến đổi các chất, tổng hợp chất hữu cơ tích lũy năng lượng và phân giải giải phóng năng lượng.",
+                    "Đào thải các chất không sử dụng ra môi trường và điều hòa quá trình chuyển hóa."
+                ],
+                explanation: "Sinh sản vô tính là dấu hiệu đặc trưng của quá trình sinh sản ở sinh vật, không thuộc quá trình trao đổi chất và chuyển hóa năng lượng."
+            },
+            {
+                id: 3,
+                question: "Sinh vật tự dưỡng khác với sinh vật dị dưỡng ở đặc điểm cơ bản nào sau đây?",
+                options: [
+                    "Có khả năng tự tổng hợp chất hữu cơ từ các chất vô cơ nhờ năng lượng ánh sáng hoặc hóa học.",
+                    "Phải lấy chất hữu cơ có sẵn từ các sinh vật khác để duy trì hoạt động sống.",
+                    "Chỉ thực hiện quá trình phân giải chất hữu cơ mà không có quá trình tổng hợp.",
+                    "Hoàn toàn không cần lấy nước và các ion khoáng từ môi trường bên ngoài."
+                ],
+                explanation: "Sinh vật tự dưỡng (như thực vật, tảo, vi khuẩn quang hợp/hóa tổng hợp) tự tổng hợp chất hữu cơ từ chất vô cơ (CO₂, H₂O) nhờ năng lượng ánh sáng hoặc hóa học."
+            },
+            {
+                id: 4,
+                question: "Trong thí nghiệm phát hiện sự hình thành tinh bột ở lá cây xanh, việc dùng băng giấy đen che kín một phần lá cây trước khi đưa ra ánh sáng nhằm mục đích gì?",
+                options: [
+                    "Tạo đối chứng để chứng minh ánh sáng là điều kiện cần thiết cho quá trình quang hợp tạo tinh bột.",
+                    "Ngăn cản khí O₂ thoát ra ngoài làm lá cây bị héo úa trong quá trình thí nghiệm.",
+                    "Giữ nhiệt độ của phần lá bị che luôn cao hơn phần lá được chiếu sáng bình thường.",
+                    "Giúp thuốc thử iodine dễ dàng thấm sâu vào bên trong lục lạp của tế bào lá."
+                ],
+                explanation: "Phần lá bị che băng giấy đen không nhận được ánh sáng nên không quang hợp tạo tinh bột (không đổi màu xanh tím với iodine), làm đối chứng với phần lá được chiếu sáng."
+            },
+            {
+                id: 5,
+                question: "Để thiết kế thí nghiệm kiểm tra ảnh hưởng của cường độ ánh sáng đến tốc độ thải oxygen của rong đuôi chó, học sinh cần bố trí thí nghiệm như thế nào?",
+                options: [
+                    "Giữ cố định loại cây, lượng nước, nhiệt độ, nồng độ CO₂ và chỉ thay đổi khoảng cách từ đèn đến cốc thủy sinh.",
+                    "Thay đổi đồng thời cả loại cây thủy sinh, nhiệt độ nước và khoảng cách đặt đèn chiếu sáng.",
+                    "Đặt tất cả các cốc thí nghiệm trong buồng tối hoàn toàn và chỉ thay đổi lượng nước trong cốc.",
+                    "Giữ cố định khoảng cách nguồn sáng nhưng sử dụng nhiều loài thực vật trên cạn khác nhau."
+                ],
+                explanation: "Theo nguyên tắc thiết kế thí nghiệm khoa học, muốn kiểm tra nhân tố cường độ ánh sáng thì chỉ thay đổi khoảng cách nguồn sáng và giữ cố định mọi yếu tố khác."
+            },
+            {
+                id: 6,
+                question: "Trình tự đúng của các giai đoạn trong hô hấp hiếu khí ở thực vật là:",
+                options: [
+                    "Đường phân → Chu trình Krebs → Chuỗi truyền electron hô hấp.",
+                    "Chu trình Krebs → Đường phân → Chuỗi truyền electron hô hấp.",
+                    "Chuỗi truyền electron hô hấp → Đường phân → Chu trình Krebs.",
+                    "Đường phân → Chuỗi truyền electron hô hấp → Chu trình Krebs."
+                ],
+                explanation: "Hô hấp hiếu khí gồm 3 giai đoạn nối tiếp: Đường phân (tế bào chất) → Chu trình Krebs (chất nền ti thể) → Chuỗi truyền electron hô hấp (màng trong ti thể)."
+            },
+            {
+                id: 7,
+                question: "Phương trình tổng quát nào sau đây mô tả đúng quá trình hô hấp hiếu khí từ 1 phân tử glucose ở thực vật?",
+                options: [
+                    "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + Năng lượng (ATP + nhiệt).",
+                    "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ + Năng lượng (ATP + nhiệt).",
+                    "C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂ + Năng lượng (ATP + nhiệt).",
+                    "C₆H₁₂O₆ + 6CO₂ → 6O₂ + 6H₂O + Năng lượng (ATP + nhiệt)."
+                ],
+                explanation: "Hô hấp hiếu khí oxi hóa hoàn toàn 1 phân tử glucose với 6O₂ tạo ra 6CO₂, 6H₂O và giải phóng năng lượng (ATP + nhiệt)."
+            },
+            {
+                id: 8,
+                question: "Ở thực vật, bào quan nào sau đây là nơi diễn ra chủ yếu của quá trình hô hấp hiếu khí (chu trình Krebs và chuỗi truyền electron)?",
+                options: ["Ti thể.", "Lục lạp.", "Không bào.", "Bộ máy Golgi."],
+                explanation: "Ti thể là 'nhà máy năng lượng' của tế bào nhân thực, nơi diễn ra chu trình Krebs và chuỗi truyền electron hô hấp."
+            },
+            {
+                id: 9,
+                question: "Đối với phụ nữ mang thai hoặc trẻ em đang ở độ tuổi dậy thì, chế độ dinh dưỡng cần đặc biệt ưu tiên tăng cường nhóm chất nào sau đây?",
+                options: [
+                    "Chất đạm (protein), calcium, sắt và các loại vitamin.",
+                    "Chất béo bão hòa, đường tinh luyện và muối ăn.",
+                    "Các loại thức ăn nhanh, đồ chiên rán và nước ngọt có gas.",
+                    "Chất xơ hòa tan và hạn chế tối đa nguồn đạm động vật."
+                ],
+                explanation: "Giai đoạn mang thai và dậy thì có tốc độ sinh trưởng, tạo mô và tạo máu rất mạnh nên cần nhiều protein, calcium (phát triển xương), sắt (tạo máu) và vitamin."
+            },
+            {
+                id: 10,
+                question: "Vì sao người cao tuổi nên giảm lượng muối, đường và mỡ động vật trong khẩu phần ăn hằng ngày?",
+                options: [
+                    "Để phòng ngừa các bệnh về tim mạch, tăng huyết áp, đái tháo đường và xơ vữa động mạch.",
+                    "Vì hệ tiêu hóa của người cao tuổi hoàn toàn không tiết ra enzyme tiêu hóa các chất này.",
+                    "Để làm tăng tốc độ trao đổi chất cơ bản và kích thích tăng trưởng chiều cao.",
+                    "Vì người cao tuổi cần dự trữ nhiều năng lượng dưới dạng tinh bột hơn chất béo."
+                ],
+                explanation: "Ở người cao tuổi, quá trình chuyển hóa chậm lại, mạch máu giảm đàn hồi nên ăn nhiều muối, đường, mỡ động vật dễ gây tăng huyết áp, xơ vữa động mạch và đái tháo đường."
+            },
+            {
+                id: 11,
+                question: "Biện pháp nào sau đây giúp phòng tránh hiệu quả bệnh viêm loét dạ dày – tá tràng ở lứa tuổi học sinh?",
+                options: [
+                    "Ăn uống đúng giờ, không bỏ bữa sáng, hạn chế thức ăn quá cay nóng và giữ tâm lí thoải mái.",
+                    "Thường xuyên uống nước ngọt có gas trong bữa ăn để kích thích dạ dày co bóp mạnh hơn.",
+                    "Ăn thật no vào buổi tối muộn và đi ngủ ngay sau khi ăn để dạ dày dễ tiêu hóa.",
+                    "Loại bỏ hoàn toàn chất xơ và rau xanh khỏi thực đơn để giảm áp lực cho ống tiêu hóa."
+                ],
+                explanation: "Bỏ bữa sáng, ăn không đúng giờ, đồ cay nóng và căng thẳng thần kinh làm tăng tiết dịch vị HCl bào mòn niêm mạc dạ dày."
+            },
+            {
+                id: 12,
+                question: "Có bao nhiêu hình thức trao đổi khí chủ yếu ở động vật?",
+                options: ["4.", "2.", "3.", "5."],
+                explanation: "Có 4 hình thức trao đổi khí chủ yếu ở động vật: qua bề mặt cơ thể, qua hệ thống ống khí, qua mang và qua phổi."
+            },
+            {
+                id: 13,
+                question: "Trong cơ thể động vật, quá trình phân giải chất hữu cơ có sử dụng O₂ để tạo năng lượng ATP diễn ra trực tiếp ở đâu?",
+                options: [
+                    "Trong các tế bào của cơ thể (hô hấp tế bào).",
+                    "Trong khoang mũi và khí quản của đường dẫn khí.",
+                    "Trong các phế nang của phổi hoặc các lá mang.",
+                    "Trong lòng ống tiêu hóa khi thức ăn được biến đổi."
+                ],
+                explanation: "Phổi, mang, khí quản chỉ làm nhiệm vụ trao đổi và dẫn khí (hô hấp ngoài); quá trình oxi hóa chất hữu cơ tạo ATP diễn ra bên trong từng tế bào (hô hấp tế bào)."
+            },
+            {
+                id: 14,
+                question: "Nhóm động vật nào sau đây thực hiện trao đổi khí chủ yếu qua hệ thống ống khí?",
+                options: [
+                    "Côn trùng (châu chấu, ong, gián).",
+                    "Cá xương (cá chép, cá rô phi).",
+                    "Giun đất và thủy tức.",
+                    "Chim bồ câu và thỏ rừng."
+                ],
+                explanation: "Côn trùng trao đổi khí qua hệ thống ống khí phân nhánh trực tiếp tới tận các tế bào."
+            },
+            {
+                id: 15,
+                question: "Vai trò trực tiếp của quá trình trao đổi khí với môi trường đối với hoạt động hô hấp tế bào ở động vật là gì?",
+                options: [
+                    "Cung cấp O₂ làm nguyên liệu cho hô hấp tế bào và đào thải CO₂ sinh ra từ tế bào ra ngoài.",
+                    "Trực tiếp bẻ gãy các liên kết hóa học trong phân tử glucose để giải phóng năng lượng ATP.",
+                    "Tổng hợp các enzyme hô hấp giúp ti thể hoạt động hiệu quả hơn khi động vật vận động.",
+                    "Chuyển hóa năng lượng nhiệt sinh ra từ tế bào thành năng lượng hóa học tích lũy trong máu."
+                ],
+                explanation: "Trao đổi khí lấy O₂ cung cấp cho hô hấp tế bào và loại bỏ khí CO₂ độc hại sinh ra từ quá trình chuyển hóa tế bào."
+            },
+            {
+                id: 16,
+                question: "Vì sao khi luyện tập thể dục thể thao đều đặn, vừa sức lại giúp nâng cao hiệu quả của hệ hô hấp ở người?",
+                options: [
+                    "Giúp các cơ hô hấp phát triển khỏe mạnh, tăng thể tích lồng ngực và tăng dung tích sống của phổi.",
+                    "Làm tăng độ dày của thành phế nang giúp phổi chịu được áp lực không khí lớn hơn.",
+                    "Giúp cơ thể ngừng quá trình hô hấp tế bào khi nghỉ ngơi để tiết kiệm khí O₂.",
+                    "Làm giảm số lượng mao mạch bao quanh phế nang để hạn chế sự thất thoát nhiệt."
+                ],
+                explanation: "Luyện tập giúp cơ liên sườn và cơ hoành khỏe hơn, tăng độ giãn nở lồng ngực và tăng dung tích sống của phổi."
+            },
+            {
+                id: 17,
+                question: "Người thường xuyên tập luyện thể thao có nhịp thở lúc nghỉ ngơi thường chậm và sâu hơn người ít vận động vì:",
+                options: [
+                    "mỗi nhịp thở của họ trao đổi được lượng khí lớn hơn (khí lưu thông tăng), đảm bảo đủ O₂ cho cơ thể.",
+                    "nhu cầu năng lượng ATP cho các hoạt động sống cơ bản của họ thấp hơn người bình thường.",
+                    "phổi của họ có khả năng tự tổng hợp khí O₂ mà không cần lấy từ không khí bên ngoài.",
+                    "máu của họ không vận chuyển khí CO₂ về phổi nên không kích thích trung khu hô hấp."
+                ],
+                explanation: "Nhờ dung tích sống lớn và thông khí phổi hiệu quả, mỗi nhịp thở sâu lấy được nhiều O₂ hơn nên nhịp thở lúc nghỉ giảm xuống."
+            },
+            {
+                id: 18,
+                question: "Để phòng tránh các bệnh lây truyền qua đường hô hấp (như cúm, viêm phổi, lao phổi), biện pháp nào sau đây là khoa học và hiệu quả nhất?",
+                options: [
+                    "Đeo khẩu trang nơi đông người, tiêm vaccine phòng bệnh, giữ vệ sinh mũi họng và giữ ấm cơ thể khi trời lạnh.",
+                    "Đóng kín tất cả các cửa sổ trong nhà suốt cả ngày để ngăn không khí bên ngoài lùa vào.",
+                    "Tập thói quen thở bằng miệng thay vì thở bằng mũi để lấy được lượng không khí nhiều hơn.",
+                    "Uống thuốc kháng sinh dự phòng hằng ngày để tiêu diệt trước mọi vi khuẩn xâm nhập đường thở."
+                ],
+                explanation: "Kết hợp đeo khẩu trang, tiêm vaccine đặc hiệu, vệ sinh đường hô hấp và giữ ấm cơ thể là biện pháp khoa học, an toàn và hiệu quả nhất."
+            },
+            {
+                id: 19,
+                question: "Vì sao vào mùa đông hoặc khi làm việc trong môi trường nhiều bụi mịn, chúng ta nên hít thở bằng mũi và đeo khẩu trang?",
+                options: [
+                    "Niêm mạc và mao mạch ở mũi giúp làm ẩm, làm ấm không khí; lông mũi và khẩu trang ngăn bụi mịn vào phế nang.",
+                    "Thở bằng mũi giúp khí N₂ chuyển hóa thành O₂ để sưởi ấm trực tiếp cho phổi.",
+                    "Khẩu trang giúp giữ lại toàn bộ khí CO₂ thở ra để làm ấm vùng mũi và khoang miệng.",
+                    "Hít thở bằng mũi làm ngừng hoạt động của lông rung khí quản để bụi không rơi xuống phổi."
+                ],
+                explanation: "Khoang mũi có hệ thống mao mạch dày đặc giúp sưởi ấm, tuyến nhầy làm ẩm không khí, còn lông mũi và khẩu trang lọc sạch bụi bẩn."
+            },
+            {
+                id: 20,
+                question: "Hệ tuần hoàn ở động vật có cấu tạo gồm các bộ phận chủ yếu nào sau đây?",
+                options: [
+                    "Dịch tuần hoàn (máu hoặc hỗn hợp máu – dịch mô), tim và hệ thống mạch máu.",
+                    "Tim, phổi, hệ thống ống khí và các mao mạch bạch huyết.",
+                    "Tâm nhĩ, tâm thất, phế nang và các tế bào hồng cầu.",
+                    "Động mạch, tĩnh mạch, mao mạch và hệ thống ống tiêu hóa."
+                ],
+                explanation: "Hệ tuần hoàn gồm 3 bộ phận cấu tạo chính: dịch tuần hoàn, tim (bơm đẩy máu) và hệ thống mạch máu (động mạch, mao mạch, tĩnh mạch)."
+            },
+            {
+                id: 21,
+                question: "Chức năng chung của hệ vận chuyển (hệ tuần hoàn) trong cơ thể động vật đa bào là gì?",
+                options: [
+                    "Vận chuyển các chất dinh dưỡng, O₂ đến tế bào và đưa các chất thải, CO₂ từ tế bào đến cơ quan bài tiết.",
+                    "Tiếp nhận thức ăn từ môi trường ngoài và biến đổi thành các chất dinh dưỡng đơn giản.",
+                    "Thu nhận các kích thích từ môi trường ngoài và điều khiển phản xạ vận động của cơ thể.",
+                    "Trao đổi khí trực tiếp giữa không khí bên ngoài với các tế bào cơ quan trong cơ thể."
+                ],
+                explanation: "Hệ tuần hoàn đảm bảo lưu thông vật chất trong cơ thể: mang O₂ và chất dinh dưỡng đến tế bào, nhận CO₂ và chất thải đưa đến phổi/thận để thải ra ngoài."
+            },
+            {
+                id: 22,
+                question: "Nhóm động vật nào sau đây chưa có hệ tuần hoàn, các tế bào trao đổi chất trực tiếp với môi trường ngoài?",
+                options: [
+                    "Thủy tức, giun dẹp.",
+                    "Châu chấu, tôm sông.",
+                    "Giun đất, mực ống.",
+                    "Cá chép, ếch đồng."
+                ],
+                explanation: "Động vật đơn bào và đa bào bậc thấp có kích thước nhỏ, cơ thể dẹp/mỏng như thủy tức, giun dẹp chưa có hệ tuần hoàn."
+            },
+            {
+                id: 23,
+                question: "Bệnh nào sau đây <strong>không</strong> phải là bệnh thường gặp của hệ tuần hoàn ở người?",
+                options: [
+                    "Viêm loét dạ dày – tá tràng.",
+                    "Tăng huyết áp.",
+                    "Xơ vữa động mạch.",
+                    "Suy tim và nhồi máu cơ tim."
+                ],
+                explanation: "Viêm loét dạ dày – tá tràng là bệnh thuộc hệ tiêu hóa, không thuộc hệ tuần hoàn."
+            },
+            {
+                id: 24,
+                question: "Đâu là một trong những nguyên nhân phổ biến dẫn đến bệnh tăng huyết áp ở người?",
+                options: [
+                    "Chế độ ăn quá mặn (nhiều muối), nhiều chất béo bão hòa, lạm dụng rượu bia và căng thẳng kéo dài.",
+                    "Uống đủ nước lọc mỗi ngày và ăn nhiều rau xanh, trái cây tươi.",
+                    "Thường xuyên tập thể dục thể thao nhẹ nhàng và ngủ đủ giấc.",
+                    "Tiêm vaccine phòng bệnh truyền nhiễm định kì theo khuyến cáo y tế."
+                ],
+                explanation: "Ăn nhiều muối gây giữ nước tăng thể tích máu, chất béo bão hòa gây xơ vữa mạch, rượu bia và stress làm co mạch dẫn đến tăng huyết áp."
+            },
+            {
+                id: 25,
+                question: "Nhóm tác nhân nào sau đây thuộc nguyên nhân bên ngoài gây bệnh cho động vật và người?",
+                options: [
+                    "Vi khuẩn, virus, nấm kí sinh, bức xạ ion hóa và chất độc hóa học từ môi trường.",
+                    "Đột biến gene, đột biến nhiễm sắc thể và sự thoái hóa mô do tuổi già.",
+                    "Rối loạn nội tiết và suy giảm hệ thống miễn dịch bẩm sinh trong cơ thể.",
+                    "Các bệnh lí di truyền lặn trên nhiễm sắc thể giới tính như máu khó đông."
+                ],
+                explanation: "Tác nhân bên ngoài bao gồm các yếu tố sinh học (vi khuẩn, virus, nấm, kí sinh trùng), vật lí (nhiệt độ, bức xạ) và hóa học (chất độc) từ môi trường."
+            },
+            {
+                id: 26,
+                question: "Yếu tố nào sau đây là nguyên nhân bên trong gây ra các bệnh lí ở người và động vật?",
+                options: [
+                    "Rối loạn di truyền (đột biến gene, đột biến NST), rối loạn nội tiết và thoái hóa tế bào.",
+                    "Nhiễm virus cúm, vi khuẩn lao hoặc kí sinh trùng sốt rét qua vết muỗi đốt.",
+                    "Bỏng nhiệt do tiếp xúc với lửa hoặc tổn thương da do tia tử ngoại cường độ cao.",
+                    "Ngộ độc thực phẩm do ăn phải rau quả nhiễm thuốc bảo vệ thực vật."
+                ],
+                explanation: "Nguyên nhân bên trong xuất phát từ nội tại cơ thể như yếu tố di truyền (đột biến), rối loạn nội tiết và sự lão hóa/thoái hóa mô, tế bào."
+            },
+            {
+                id: 27,
+                question: "Điểm khác biệt cơ bản nhất về tính chất đáp ứng giữa miễn dịch không đặc hiệu và miễn dịch đặc hiệu là gì?",
+                options: [
+                    "Miễn dịch không đặc hiệu phản ứng giống nhau với mọi mầm bệnh, còn miễn dịch đặc hiệu nhận diện và tiêu diệt riêng từng kháng nguyên cụ thể.",
+                    "Miễn dịch không đặc hiệu chỉ xuất hiện ở người trưởng thành, còn miễn dịch đặc hiệu có sẵn bẩm sinh ngay từ khi mới sinh ra.",
+                    "Miễn dịch không đặc hiệu hình thành trí nhớ miễn dịch lâu dài, còn miễn dịch đặc hiệu chỉ phản ứng tức thì và không tạo trí nhớ.",
+                    "Miễn dịch không đặc hiệu chỉ tiêu diệt các loại virus gây bệnh, còn miễn dịch đặc hiệu chỉ có tác dụng đối với vi khuẩn xâm nhập."
+                ],
+                explanation: "Miễn dịch không đặc hiệu (bẩm sinh) chống lại mọi tác nhân theo cách giống nhau; miễn dịch đặc hiệu (thu được) tạo kháng thể/tế bào T đặc hiệu cho từng kháng nguyên và có trí nhớ miễn dịch."
+            }
+        ];
+
+        // Phần II: 5 câu Đúng/Sai
+        const part2Data = [
+            {
+                id: 1,
+                stem: "Khi tìm hiểu về quá trình trao đổi chất và chuyển hóa năng lượng ở thực vật, xét các nhận định sau đây là đúng hay sai?",
+                items: [
+                    { key: "a", text: "Dòng mạch gỗ vận chuyển nước và ion khoáng từ rễ lên lá, còn dòng mạch rây vận chuyển chủ yếu chất hữu cơ (sucrose) từ lá đến các cơ quan khác.", answer: true, exp: "Đúng. Mạch gỗ vận chuyển dòng đi lên (nước, khoáng), mạch rây vận chuyển dòng đi xuống/đa hướng (sản phẩm quang hợp)." },
+                    { key: "b", text: "Khi tế bào khí khổng no nước, thành mỏng căng ra kéo theo thành dày cong theo làm khí khổng mở, tăng thoát hơi nước; khi mất nước, khí khổng đóng lại.", answer: true, exp: "Đúng. Cơ chế đóng mở khí khổng phụ thuộc vào sự trương nước không đều giữa thành mỏng phía ngoài và thành dày phía trong." },
+                    { key: "c", text: "Cường độ ánh sáng, nồng độ CO₂ và nhiệt độ môi trường càng tăng cao thì cường độ quang hợp của cây càng tăng tỉ lệ thuận và đạt cực đại.", answer: false, exp: "Sai. Cường độ quang hợp chỉ tăng đến điểm bão hòa ánh sáng, điểm bão hòa CO₂ hoặc nhiệt độ tối ưu; nếu vượt quá ngưỡng (đặc biệt nhiệt độ quá cao làm biến tính enzyme), quang hợp sẽ giảm mạnh và ngừng trệ." },
+                    { key: "d", text: "Trồng cây đúng mật độ, xen canh, tưới nước – bón phân hợp lí và chiếu đèn LED trong nhà kính giúp tăng diện tích lá và hiệu suất quang hợp, từ đó nâng cao năng suất cây trồng.", answer: true, exp: "Đúng. Đây là các biện pháp kĩ thuật điều khiển quang hợp nhằm tối ưu hóa năng suất cây trồng." }
+                ]
+            },
+            {
+                id: 2,
+                stem: "Khi nghiên cứu ảnh hưởng của các điều kiện ngoại cảnh đến quang hợp và ứng dụng trong trồng trọt, xét các nhận định sau là đúng hay sai?",
+                items: [
+                    { key: "a", text: "Khi cường độ ánh sáng tăng từ điểm bù ánh sáng đến điểm bão hòa ánh sáng thì cường độ quang hợp của cây tăng tỉ lệ thuận với cường độ ánh sáng.", answer: true, exp: "Đúng. Trong khoảng từ điểm bù đến điểm bão hòa ánh sáng, ánh sáng là nhân tố giới hạn nên quang hợp tăng tỉ lệ thuận với cường độ sáng." },
+                    { key: "b", text: "Nhiệt độ môi trường càng tăng cao (trên 45°C) thì tốc độ phản ứng của các enzyme quang hợp càng nhanh giúp cây đạt năng suất cực đại.", answer: false, exp: "Sai. Enzyme có bản chất là protein, ở nhiệt độ trên 45°C đa số enzyme quang hợp bị biến tính, mất hoạt tính làm quang hợp ngừng lại." },
+                    { key: "c", text: "Việc trồng xen canh cây ưa bóng (như gừng, lá lốt) dưới tán cây ưa sáng (như cây ăn quả) giúp tận dụng tối đa nguồn ánh sáng và tăng năng suất trên cùng diện tích đất.", answer: true, exp: "Đúng. Trồng xen canh tận dụng được ánh sáng tán xạ dưới tán cây lớn và không gian dinh dưỡng." },
+                    { key: "d", text: "Sử dụng đèn LED chiếu sáng bổ sung vào ban đêm trong nhà kính giúp kéo dài thời gian quang hợp, thúc đẩy cây sinh trưởng nhanh và cho năng suất cao hơn.", answer: true, exp: "Đúng. Đèn LED cung cấp phổ ánh sáng thích hợp (đỏ, xanh tím) kéo dài thời gian quang hợp cho cây trong nhà kính." }
+                ]
+            },
+            {
+                id: 3,
+                stem: "Khi tìm hiểu về quá trình hô hấp ở động vật và tác hại của thuốc lá đối với sức khỏe con người, xét các nhận định sau đây là đúng hay sai?",
+                items: [
+                    { key: "a", text: "Côn trùng (như châu chấu, ong) trao đổi khí qua hệ thống ống khí, còn giun đất trao đổi khí qua bề mặt cơ thể.", answer: true, exp: "Đúng. Côn trùng có hệ thống ống khí; giun đất có lớp da ẩm ướt giàu mao mạch để trao đổi khí qua bề mặt cơ thể." },
+                    { key: "b", text: "Ở người và thú, quá trình trao đổi khí giữa phổi và máu diễn ra trực tiếp tại khí quản.", answer: false, exp: "Sai. Khí quản chỉ là đường dẫn khí; trao đổi khí giữa phổi và máu diễn ra tại các phế nang." },
+                    { key: "c", text: "Khói thuốc lá chứa các chất độc như CO, nicotine và hắc ín làm liệt lông rung đường dẫn khí, giảm khả năng vận chuyển O₂ của máu và gây ung thư phổi.", answer: true, exp: "Đúng. CO gắn chặt với hemoglobin làm giảm vận chuyển O₂, hắc ín gây ung thư và làm liệt lông rung phế quản." },
+                    { key: "d", text: "Việc xử phạt hút thuốc lá nơi công cộng và cấm trẻ em hút thuốc lá là cần thiết để bảo vệ cộng đồng khỏi khói thuốc thụ động và bảo vệ sự phát triển của thanh thiếu niên.", answer: true, exp: "Đúng. Hút thuốc thụ động gây hại nghiêm trọng cho người xung quanh và trẻ em đang phát triển." }
+                ]
+            },
+            {
+                id: 4,
+                stem: "Khi tìm hiểu về hoạt động của hệ tuần hoàn và các yếu tố ảnh hưởng đến tim mạch ở người, xét các nhận định sau:",
+                items: [
+                    { key: "a", text: "Hoạt động tim mạch được điều hòa bởi hai cơ chế là cơ chế thần kinh và cơ chế thể dịch.", answer: true, exp: "Đúng. Điều hòa bằng thần kinh (dây giao cảm, đối giao cảm) và thể dịch (hormone adrenaline, thyroxine...)." },
+                    { key: "b", text: "Các bệnh thường gặp về hệ tuần hoàn gồm tăng huyết áp, xơ vữa động mạch, suy tim và nhồi máu cơ tim.", answer: true, exp: "Đúng. Đây đều là các bệnh lý tim mạch phổ biến ở người." },
+                    { key: "c", text: "Tim có tính tự động là nhờ hệ dẫn truyền tim, trong đó nút nhĩ thất có khả năng tự phát nhịp đều đặn.", answer: false, exp: "Sai. Nút xoang nhĩ mới là bộ phận có khả năng tự phát xung điện (phát nhịp) đều đặn truyền tới nút nhĩ thất, bó His và mạng lưới Purkinje." },
+                    { key: "d", text: "Xử phạt người lái xe uống rượu, bia là cần thiết để giảm tai nạn do cồn làm rối loạn nhịp tim, giảm phản xạ và mất kiểm soát hành vi.", answer: true, exp: "Đúng. Rượu bia gây ức chế hệ thần kinh, làm chậm phản xạ, rối loạn tim mạch và dễ gây tai nạn giao thông." }
+                ]
+            },
+            {
+                id: 5,
+                stem: "Xét một số đặc điểm trao đổi khí và vận chuyển các chất ở động vật, xét các nhận định sau đây là đúng hay sai?",
+                items: [
+                    { key: "a", text: "Côn trùng trao đổi khí thông qua hệ thống ống khí phân nhánh trực tiếp đến từng tế bào mà không cần sắc tố hô hấp trong máu vận chuyển khí.", answer: true, exp: "Đúng. Ống khí dẫn O₂ trực tiếp đến tận tế bào nên máu côn trùng không tham gia vận chuyển khí hô hấp." },
+                    { key: "b", text: "Các loài động vật sống dưới nước như cá voi, cá heo và rùa biển đều hô hấp bằng mang.", answer: false, exp: "Sai. Cá voi, cá heo (lớp Thú) và rùa biển (lớp Bò sát) đều hô hấp bằng phổi nên phải thường xuyên ngoi lên mặt nước để thở." },
+                    { key: "c", text: "Trong hệ tuần hoàn hở, máu được tim bơm vào động mạch, tràn vào khoang cơ thể tiếp xúc trực tiếp với tế bào rồi tập trung vào tĩnh mạch về tim.", answer: true, exp: "Đúng. Hệ tuần hoàn hở không có mao mạch nối giữa động mạch và tĩnh mạch." },
+                    { key: "d", text: "Ở hệ tuần hoàn kép của người, vòng tuần hoàn nhỏ đưa máu giàu CO₂ từ tâm thất phải lên phổi để trao đổi khí và đưa máu giàu O₂ về tâm nhĩ trái.", answer: true, exp: "Đúng. Vòng tuần hoàn phổi (tuần hoàn nhỏ) giúp máu thải CO₂ và nhận O₂ tại phổi." }
+                ]
+            }
+        ];
+
+        // Phần III: 6 câu Trả lời ngắn
+        const part3Data = [
+            {
+                id: 1,
+                question: "Quá trình dinh dưỡng ở động vật bao gồm bao nhiêu giai đoạn chính?",
+                validAnswers: ["4"],
+                displayAnswer: "4",
+                explanation: "Quá trình dinh dưỡng ở động vật gồm 4 giai đoạn chính: (1) Lấy thức ăn → (2) Tiêu hóa thức ăn → (3) Hấp thụ chất dinh dưỡng → (4) Đồng hóa các chất."
+            },
+            {
+                id: 2,
+                question: "Một học sinh tiến hành đo huyết áp của 4 bạn trong lớp lúc nghỉ ngơi và ghi được kết quả (huyết áp tâm thu / huyết áp tâm trương) như sau: Bạn A: 115/75 mmHg (và 3 bạn còn lại có chỉ số ngoài ngưỡng chuẩn). Dựa vào chỉ số huyết áp chuẩn của người bình thường (khoảng 110 – 120 / 70 – 80 mmHg), có bao nhiêu bạn có kết quả đo huyết áp ở mức bình thường?",
+                validAnswers: ["1"],
+                displayAnswer: "1",
+                explanation: "Chỉ có Bạn A (115/75 mmHg) nằm trong khoảng huyết áp bình thường (110 – 120 / 70 – 80 mmHg)."
+            },
+            {
+                id: 3,
+                question: "Để phòng tránh các bệnh về hệ tiêu hóa (như viêm loét dạ dày, tiêu chảy cấp, nhiễm giun sán), xét các biện pháp sau:<br>• Ăn chín, uống sôi; rửa tay sạch bằng xà phòng trước khi ăn và sau khi đi vệ sinh.<br>• Ăn uống đúng giờ, không bỏ bữa sáng, ăn chậm và nhai kĩ thức ăn.<br>• Hạn chế đồ ăn quá cay nóng, thực phẩm ôi thiu và không vừa ăn vừa làm việc căng thẳng.<br>Có bao nhiêu biện pháp đúng?",
+                validAnswers: ["3"],
+                displayAnswer: "3",
+                explanation: "Cả 3 biện pháp trên đều đúng và khoa học để bảo vệ hệ tiêu hóa."
+            },
+            {
+                id: 4,
+                question: "Một học sinh tiến hành kiểm tra các thói quen ăn uống sau đây trong lớp học:<br>• Thường xuyên ăn rau sống chưa rửa kĩ và uống nước lã chưa đun sôi.<br>• Thường xuyên nhịn ăn sáng và ăn thật no vào lúc 11 giờ đêm trước khi đi ngủ.<br>Có bao nhiêu thói quen làm tăng nguy cơ mắc các bệnh về đường tiêu hóa?",
+                validAnswers: ["2"],
+                displayAnswer: "2",
+                explanation: "Cả 2 thói quen đều làm tăng nguy cơ bệnh đường tiêu hóa (nhiễm giun sán/tiêu chảy do ăn uống mất vệ sinh và viêm loét dạ dày do nhịn ăn sáng, ăn khuya)."
+            },
+            {
+                id: 5,
+                question: "Một nhóm học sinh đo nhịp tim của một bạn nam khỏe mạnh ở 4 trạng thái hoạt động khác nhau và thu được kết quả cao nhất ở Trạng thái 2: 138 nhịp/phút. Biết 4 trạng thái đo tương ứng là: ngồi nghỉ ngơi, đi bộ nhẹ nhàng, chạy nhanh tại chỗ trong 2 phút, nghỉ ngơi sau khi chạy 5 phút. Số thứ tự của trạng thái tương ứng với hoạt động chạy nhanh tại chỗ trong 2 phút là bao nhiêu?",
+                validAnswers: ["2"],
+                displayAnswer: "2",
+                explanation: "Khi chạy nhanh tại chỗ, nhu cầu năng lượng và O₂ tăng cao nhất khiến nhịp tim tăng nhanh nhất (138 nhịp/phút), tương ứng với Trạng thái số 2."
+            },
+            {
+                id: 6,
+                question: "Thời gian một chu kỳ tim ở người trưởng thành bình thường (nhịp tim khoảng 75 nhịp/phút) là bao nhiêu giây (s)?",
+                validAnswers: ["0,8", "0.8"],
+                displayAnswer: "0,8",
+                explanation: "Một phút có 60 giây, tim đập 75 nhịp nên thời gian 1 chu kỳ tim là 60 / 75 = 0,8 giây (pha co tâm nhĩ 0,1s; pha co tâm thất 0,3s; pha giãn chung 0,4s)."
+            }
+        ];
+
+        // Phần IV (Mục III trong đề): 5 câu Tự luận
+        const part4Data = [
+            {
+                id: 1,
+                question: "Phân tích nguyên nhân và hậu quả của tình trạng thừa cân, béo phì và suy dinh dưỡng ở lứa tuổi học sinh. Từ đó, đề xuất một chế độ dinh dưỡng và sinh hoạt khoa học để phòng tránh đồng thời cả hai tình trạng này.",
+                answerHtml: `
+                    <ul class="space-y-2 text-slate-700">
+                        <li><strong>1. Nguyên nhân và hậu quả:</strong>
+                            <ul class="list-disc pl-5 mt-1 space-y-1">
+                                <li><span class="font-semibold text-rose-700">Thừa cân, béo phì:</span> Do ăn dư thừa năng lượng (nhiều đồ ngọt, dầu mỡ, thức ăn nhanh) và ít vận động. Hậu quả: Gây bệnh tim mạch, tăng huyết áp, đái tháo đường tuýp 2 và tâm lí tự ti.</li>
+                                <li><span class="font-semibold text-amber-700">Suy dinh dưỡng:</span> Do thiếu hụt năng lượng, chất đạm, vi chất hoặc kém hấp thu. Hậu quả: Làm chậm phát triển chiều cao, cân nặng, giảm trí nhớ và suy giảm sức đề kháng.</li>
+                            </ul>
+                        </li>
+                        <li><strong>2. Biện pháp phòng tránh:</strong>
+                            <ul class="list-disc pl-5 mt-1 space-y-1">
+                                <li>Ăn uống cân đối, đa dạng thực phẩm theo tháp dinh dưỡng, tăng cường rau xanh và trái cây.</li>
+                                <li>Ăn đủ 3 bữa chính (không bỏ bữa sáng), hạn chế thức ăn nhanh và nước ngọt.</li>
+                                <li>Tập thể dục ít nhất 60 phút/ngày và ngủ đủ giấc (7 – 8 tiếng).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: 2,
+                question: "Bạn M (16 tuổi) thường thức khuya, bỏ bữa sáng, hay ăn đồ chiên rán, uống trà sữa và ít vận động thể thao. M có nguy cơ cao mắc những bệnh lí nào về tiêu hóa và dinh dưỡng? Giải thích ngắn gọn. Đề xuất ít nhất 2 biện pháp giúp M cải thiện sức khỏe.",
+                answerHtml: `
+                    <ul class="space-y-2 text-slate-700">
+                        <li><strong>1. Nguy cơ bệnh lí và giải thích:</strong>
+                            <ul class="list-disc pl-5 mt-1 space-y-1">
+                                <li><strong>Viêm loét dạ dày:</strong> Do bỏ bữa sáng và thức khuya khiến dịch vị acid bào mòn niêm mạc dạ dày khi rỗng.</li>
+                                <li><strong>Thừa cân, béo phì:</strong> Do nạp dư thừa năng lượng (chất béo, đường từ đồ chiên rán, trà sữa) nhưng ít tiêu hao qua vận động.</li>
+                                <li><strong>Táo bón, thiếu vi chất:</strong> Do khẩu phần ăn mất cân đối, thiếu chất xơ và vitamin từ rau củ quả.</li>
+                            </ul>
+                        </li>
+                        <li><strong>2. Một số biện pháp cải thiện:</strong>
+                            <ul class="list-disc pl-5 mt-1 space-y-1">
+                                <li>Ngủ sớm trước 23 giờ và ăn sáng đầy đủ, đúng giờ.</li>
+                                <li>Hạn chế đồ chiên rán, trà sữa; tăng cường rau xanh, trái cây và uống đủ nước lọc.</li>
+                                <li>Tập luyện thể dục, thể thao ít nhất 30 – 60 phút mỗi ngày.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: 3,
+                question: "Ở người cần tiêm chủng vaccine phòng chống bệnh cúm mùa mỗi năm trong khi chỉ cần tiêm vaccine phòng bệnh quai bị hoặc một số bệnh khác chỉ một lần trong đời. Tại sao?",
+                answerHtml: `
+                    <div class="space-y-2 text-slate-700">
+                        <p>Mỗi loại vaccine chỉ có tác dụng tạo ra hàng rào bảo vệ cơ thể trước sự tấn công của một hoặc một số chủng virus nhất định. Bởi vậy:</p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Cần tiêm vaccine phòng bệnh cúm mỗi năm:</strong> Vì virus gây bệnh cúm mùa dễ biến chủng, tạo ra các chủng mới nhanh chóng. Nếu không tiêm nhắc lại hằng năm, cơ thể vẫn có nguy cơ mắc bệnh do các chủng virus mới gây ra.</li>
+                            <li><strong>Vaccine phòng bệnh quai bị chỉ cần tiêm một lần (hoặc đủ liều cơ bản):</strong> Vì virus gây bệnh quai bị ít biến chủng hơn, tính kháng nguyên ổn định nên trí nhớ miễn dịch duy trì hiệu quả bảo vệ lâu dài suốt đời.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                question: "Phát biểu khái niệm bài tiết. Kể tên các cơ quan bài tiết chủ yếu ở người và sản phẩm thải tương ứng của mỗi cơ quan đó.",
+                answerHtml: `
+                    <div class="space-y-2 text-slate-700">
+                        <p><strong>1. Khái niệm bài tiết:</strong> Bài tiết là quá trình loại bỏ ra khỏi cơ thể các chất sinh ra từ quá trình chuyển hóa mà cơ thể không sử dụng, các chất độc hại và các chất dư thừa.</p>
+                        <p><strong>2. Các cơ quan bài tiết chủ yếu ở người và sản phẩm thải:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Thận:</strong> Thải nước tiểu (chứa urea, creatinine, ion khoáng và nước dư thừa).</li>
+                            <li><strong>Phổi:</strong> Thải khí CO₂ và hơi nước.</li>
+                            <li><strong>Da:</strong> Tuyến mồ hôi thải mồ hôi (chứa nước, một ít muối khoáng và urea).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                question: "Nêu khái niệm nội môi và cân bằng nội môi (cân bằng động).",
+                answerHtml: `
+                    <div class="space-y-2 text-slate-700">
+                        <p><strong>1. Nội môi:</strong> Là môi trường bên trong cơ thể (gồm máu, bạch huyết và dịch mô) bao quanh các tế bào, giúp tế bào thực hiện quá trình trao đổi chất.</p>
+                        <p><strong>2. Cân bằng nội môi (cân bằng động):</strong> Là sự duy trì ổn định của các điều kiện lí – hóa của môi trường trong cơ thể (như áp suất thẩm thấu, huyết áp, pH, thân nhiệt,...), đảm bảo cho các tế bào và cơ quan hoạt động bình thường. Giá trị này luôn dao động quanh một khoảng nhất định nên gọi là <em>cân bằng động</em>.</p>
+                    </div>
+                `
+            }
+        ];
+
+        // =========================================================================
+        // TRẠNG THÁI ỨNG DỤNG (STATE)
+        // =========================================================================
+        let mode = 'practice'; // 'practice' | 'exam'
+        let isSubmitted = false;
+        let shuffledPart1 = [];
+        let userAnswers = {
+            part1: {}, // { qId: chosenIndex }
+            part2: {}, // { "qId-key": true/false }
+            part3: {}  // { qId: "string" }
+        };
+        let timerInterval = null;
+        let timeLeft = 45 * 60; // 45 phút = 2700 giây
+        let allEssaysVisible = false;
+
+        // Hàm xáo trộn mảng (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Khởi tạo dữ liệu Phần I với đáp án đã trộn
+        function initShuffledPart1() {
+            shuffledPart1 = rawPart1Data.map(q => {
+                const mappedOptions = q.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === 0 // Đáp án đầu tiên trong rawPart1Data là đáp án đúng
+                }));
+                const randomized = shuffleArray(mappedOptions);
+                const correctIndex = randomized.findIndex(opt => opt.isCorrect);
+                return {
+                    id: q.id,
+                    question: q.question,
+                    options: randomized.map(o => o.text),
+                    correctIndex: correctIndex,
+                    explanation: q.explanation
+                };
+            });
+        }
+
+        // =========================================================================
+        // HÀM RENDER GIAO DIỆN
+        // =========================================================================
+
+        function renderAll() {
+            renderPart1();
+            renderPart2();
+            renderPart3();
+            renderPart4();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        // Render Phần I
+        function renderPart1() {
+            const container = document.getElementById('part1-container');
+            const letters = ['A', 'B', 'C', 'D'];
+
+            container.innerHTML = shuffledPart1.map(q => {
+                const userChoice = userAnswers.part1[q.id];
+                const showFeedback = (mode === 'practice' && userChoice !== undefined) || isSubmitted;
+                const isCorrect = userChoice === q.correctIndex;
+
+                let cardBorder = 'border-slate-200';
+                if (showFeedback) {
+                    if (userChoice === undefined) cardBorder = 'border-amber-300';
+                    else cardBorder = isCorrect ? 'border-emerald-400 ring-1 ring-emerald-100' : 'border-rose-400 ring-1 ring-rose-100';
+                }
+
+                const optionsHtml = q.options.map((optText, idx) => {
+                    const isSelected = userChoice === idx;
+                    const isThisCorrect = idx === q.correctIndex;
+
+                    let btnClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
+                    let badgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+                    let iconHtml = '';
+
+                    if (!showFeedback) {
+                        if (isSelected) {
+                            btnClass = 'border-emerald-500 bg-emerald-50/70 text-emerald-950 font-medium ring-1 ring-emerald-500';
+                            badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+                        }
+                    } else {
+                        if (isThisCorrect) {
+                            btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                            badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+                            iconHtml = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 ml-auto"></i>';
+                        } else if (isSelected && !isThisCorrect) {
+                            btnClass = 'border-rose-500 bg-rose-50 text-rose-950 font-medium';
+                            badgeClass = 'bg-rose-600 text-white border-rose-600';
+                            iconHtml = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0 ml-auto"></i>';
+                        } else {
+                            btnClass = 'border-slate-200 bg-slate-50/50 text-slate-500 opacity-75';
+                        }
+                    }
+
+                    return `
+                        <button type="button" onclick="selectPart1(${q.id}, ${idx})"
+                            class="w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${btnClass}">
+                            <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}">
+                                ${letters[idx]}
+                            </span>
+                            <span class="text-sm leading-relaxed flex-1">${optText}</span>
+                            ${iconHtml}
+                        </button>
+                    `;
+                }).join('');
+
+                const feedbackHtml = showFeedback ? `
+                    <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-emerald-50/80 text-emerald-900 border border-emerald-200' : 'bg-amber-50/80 text-slate-800 border border-amber-200'}">
+                        <div class="font-bold flex items-center gap-1.5 mb-1 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                            ${userChoice === undefined
+                                ? '<span>⚠️ Chưa chọn đáp án! Đáp án đúng là ' + letters[q.correctIndex] + '.</span>'
+                                : (isCorrect
+                                    ? '<span>🎉 Chính xác! Đáp án đúng là ' + letters[q.correctIndex] + '.</span>'
+                                    : '<span>❌ Chưa chính xác! Đáp án đúng là ' + letters[q.correctIndex] + '.</span>')}
+                        </div>
+                        <p class="text-slate-600 leading-relaxed"><strong>Giải thích:</strong> ${q.explanation}</p>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border ${cardBorder} shadow-xs transition-all">
+                        <div class="flex items-start gap-2.5 mb-3.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold shrink-0">Câu ${q.id}</span>
+                            <div class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">${q.question}</div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${feedbackHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Phần II (Đúng/Sai)
+        function renderPart2() {
+            const container = document.getElementById('part2-container');
+
+            container.innerHTML = part2Data.map(q => {
+                let correctSubCount = 0;
+                q.items.forEach(item => {
+                    const ans = userAnswers.part2[`${q.id}-${item.key}`];
+                    if (ans === item.answer) correctSubCount++;
+                });
+
+                const rowsHtml = q.items.map(item => {
+                    const keyId = `${q.id}-${item.key}`;
+                    const userVal = userAnswers.part2[keyId];
+                    const showFeedback = (mode === 'practice' && userVal !== undefined) || isSubmitted;
+                    const isSubCorrect = userVal === item.answer;
+
+                    const trueBtnClass = userVal === true
+                        ? (showFeedback ? (item.answer === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-blue-600 text-white border-blue-600')
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300';
+
+                    const falseBtnClass = userVal === false
+                        ? (showFeedback ? (item.answer === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-blue-600 text-white border-blue-600')
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300';
+
+                    const subFeedback = showFeedback ? `
+                        <div class="mt-2 text-xs p-2 rounded-lg ${isSubCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                            <strong>${isSubCorrect ? '✓ Đúng' : '✗ Sai'} (Đáp án: ${item.answer ? 'ĐÚNG' : 'SAI'}):</strong> ${item.exp}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="text-sm text-slate-800 leading-relaxed flex-1">
+                                    <span class="font-bold text-blue-700 mr-1">${item.key})</span> ${item.text}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="selectPart2(${q.id}, '${item.key}', true)"
+                                        class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${trueBtnClass}">
+                                        Đúng
+                                    </button>
+                                    <button type="button" onclick="selectPart2(${q.id}, '${item.key}', false)"
+                                        class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${falseBtnClass}">
+                                        Sai
+                                    </button>
+                                </div>
+                            </div>
+                            ${subFeedback}
+                        </div>
+                    `;
+                }).join('');
+
+                const scoreBadge = isSubmitted ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">
+                        Đúng ${correctSubCount}/4 ý (+${calcPart2QuestionScore(correctSubCount).toFixed(2)}đ)
+                    </span>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold shrink-0">Câu ${q.id}</span>
+                                <h3 class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">${q.stem}</h3>
+                            </div>
+                            ${scoreBadge}
+                        </div>
+                        <div class="space-y-2.5 mt-3">
+                            ${rowsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Phần III (Trả lời ngắn)
+        function renderPart3() {
+            const container = document.getElementById('part3-container');
+
+            container.innerHTML = part3Data.map(q => {
+                const rawVal = userAnswers.part3[q.id] || '';
+                const normalized = rawVal.trim().replace(/\s+/g, '');
+                const hasChecked = isSubmitted || (mode === 'practice' && q.checked === true);
+                const isCorrect = q.validAnswers.includes(normalized);
+
+                let inputBorder = 'border-slate-300 focus:border-purple-500 focus:ring-purple-200';
+                if (hasChecked) {
+                    inputBorder = isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold' : 'border-rose-500 bg-rose-50 text-rose-900 font-bold';
+                }
+
+                const checkBtnHtml = mode === 'practice' && !isSubmitted ? `
+                    <button type="button" onclick="checkPart3Single(${q.id})"
+                        class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shrink-0">
+                        Kiểm tra
+                    </button>
+                ` : '';
+
+                const feedbackHtml = hasChecked ? `
+                    <div class="mt-3 p-3 rounded-xl text-xs ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                        <div class="font-bold mb-1">
+                            ${isCorrect ? '🎉 Chính xác!' : `❌ Chưa đúng! Đáp án chuẩn: ${q.displayAnswer}`}
+                        </div>
+                        <p class="text-slate-700 leading-relaxed">${q.explanation}</p>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start gap-2.5 mb-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold shrink-0">Câu ${q.id}</span>
+                                <div class="text-sm font-medium text-slate-800 leading-relaxed">${q.question}</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-3 border-t border-slate-100">
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nhập đáp án số của bạn:</label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" value="${rawVal.replace(/"/g, '&quot;')}"
+                                    oninput="updatePart3Input(${q.id}, this.value)"
+                                    onkeydown="if(event.key==='Enter') checkPart3Single(${q.id})"
+                                    placeholder="Ví dụ: 4 hoặc 0,8"
+                                    class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:ring-2 transition ${inputBorder}">
+                                ${checkBtnHtml}
+                            </div>
+                            ${feedbackHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Phần IV (Tự luận)
+        function renderPart4() {
+            const container = document.getElementById('part4-container');
+
+            container.innerHTML = part4Data.map(q => {
+                const isOpen = q.isOpen || false;
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-start gap-2.5 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0">Câu ${q.id}</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">${q.question}</h3>
+                        </div>
+
+                        <div class="mt-3">
+                            <textarea rows="3" placeholder="Gõ dàn ý hoặc câu trả lời nháp của bạn tại đây để tự kiểm tra kiến thức..."
+                                class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 text-sm outline-none transition"></textarea>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between">
+                            <button type="button" onclick="toggleEssay(${q.id})"
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isOpen ? 'bg-slate-800 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}">
+                                <i data-lucide="${isOpen ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                                <span>${isOpen ? 'Ẩn gợi ý đáp án' : 'Xem gợi ý đáp án'}</span>
+                            </button>
+                        </div>
+
+                        <div class="${isOpen ? 'block' : 'hidden'} mt-3 p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-sm leading-relaxed fade-in">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Gợi ý đáp án chuẩn theo đề cương</span>
+                            </div>
+                            ${q.answerHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // XỬ LÝ TƯƠNG TÁC & TÍNH ĐIỂM
+        // =========================================================================
+
+        function selectPart1(qId, optionIndex) {
+            if (isSubmitted && mode === 'exam') return;
+            userAnswers.part1[qId] = optionIndex;
+            renderPart1();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        function selectPart2(qId, key, value) {
+            if (isSubmitted && mode === 'exam') return;
+            userAnswers.part2[`${qId}-${key}`] = value;
+            renderPart2();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        function updatePart3Input(qId, val) {
+            userAnswers.part3[qId] = val;
+            const q = part3Data.find(item => item.id === qId);
+            if (q && mode === 'practice' && !isSubmitted) {
+                q.checked = false;
+            }
+            updateStats();
+        }
+
+        function checkPart3Single(qId) {
+            const val = (userAnswers.part3[qId] || '').trim();
+            if (!val) {
+                showToast("Vui lòng nhập đáp án trước khi kiểm tra!");
+                return;
+            }
+            const q = part3Data.find(item => item.id === qId);
+            if (q) q.checked = true;
+            renderPart3();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        function toggleEssay(qId) {
+            const q = part4Data.find(item => item.id === qId);
+            if (q) q.isOpen = !q.isOpen;
+            renderPart4();
+            lucide.createIcons();
+        }
+
+        function toggleAllEssays() {
+            allEssaysVisible = !allEssaysVisible;
+            part4Data.forEach(q => q.isOpen = allEssaysVisible);
+            const btn = document.getElementById('btn-toggle-all-essays');
+            btn.textContent = allEssaysVisible ? 'Ẩn tất cả đáp án tự luận' : 'Hiện tất cả đáp án tự luận';
+            renderPart4();
+            lucide.createIcons();
+        }
+
+        // Tính điểm cho 1 câu Phần II theo chuẩn Bộ GD&ĐT
+        function calcPart2QuestionScore(correctCount) {
+            if (correctCount === 1) return 0.1;
+            if (correctCount === 2) return 0.25;
+            if (correctCount === 3) return 0.5;
+            if (correctCount === 4) return 1.0;
+            return 0;
+        }
+
+        // Cập nhật thanh tiến độ & điểm số
+        function updateStats() {
+            // Tổng số ý trắc nghiệm: 27 (P1) + 20 (P2) + 6 (P3) = 53 ý
+            const p1Answered = Object.keys(userAnswers.part1).length;
+            const p2Answered = Object.keys(userAnswers.part2).length;
+            const p3Answered = Object.values(userAnswers.part3).filter(v => v && v.trim() !== '').length;
+
+            const totalAnswered = p1Answered + p2Answered + p3Answered;
+            const totalItems = 53;
+            const percent = Math.round((totalAnswered / totalItems) * 100);
+
+            document.getElementById('progress-text').textContent = `${totalAnswered}/${totalItems} ý (${percent}%)`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // Tính điểm hiện tại
+            // P1: 27 câu * 0.2 = 5.4đ
+            // P2: 5 câu * 1.0 = 5.0đ
+            // P3: 6 câu * 0.25 = 1.5đ
+            // Tổng thô = 11.9đ -> Quy đổi về thang điểm 10 để học sinh dễ theo dõi
+            let p1Correct = 0;
+            shuffledPart1.forEach(q => {
+                if (userAnswers.part1[q.id] === q.correctIndex) p1Correct++;
+            });
+
+            let p2SubCorrect = 0;
+            let p2RawScore = 0;
+            part2Data.forEach(q => {
+                let subOk = 0;
+                q.items.forEach(item => {
+                    if (userAnswers.part2[`${q.id}-${item.key}`] === item.answer) {
+                        subOk++;
+                        p2SubCorrect++;
+                    }
+                });
+                p2RawScore += calcPart2QuestionScore(subOk);
+            });
+
+            let p3Correct = 0;
+            part3Data.forEach(q => {
+                const norm = (userAnswers.part3[q.id] || '').trim().replace(/\s+/g, '');
+                if (q.validAnswers.includes(norm)) p3Correct++;
+            });
+
+            const rawTotal = (p1Correct * 0.2) + p2RawScore + (p3Correct * 0.25);
+            const maxRaw = (27 * 0.2) + (5 * 1.0) + (6 * 0.25); // 11.9
+            const scoreOutOf10 = (rawTotal / maxRaw) * 10;
+
+            document.getElementById('score-display').textContent = scoreOutOf10.toFixed(2);
+
+            return {
+                p1Correct,
+                p2SubCorrect,
+                p3Correct,
+                scoreOutOf10
+            };
+        }
+
+        // Chấm điểm toàn bộ bài
+        function submitAll() {
+            isSubmitted = true;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            const stats = updateStats();
+
+            // Hiển thị banner kết quả
+            const banner = document.getElementById('result-banner');
+            banner.classList.remove('hidden');
+            document.getElementById('final-score-big').textContent = stats.scoreOutOf10.toFixed(2);
+            document.getElementById('res-p1').textContent = `${stats.p1Correct}/27`;
+            document.getElementById('res-p2').textContent = `${stats.p2SubCorrect}/20`;
+            document.getElementById('res-p3').textContent = `${stats.p3Correct}/6`;
+
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.textContent = "Đã nộp bài & Chấm điểm";
+            statusBadge.className = "px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold border border-indigo-200";
+
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast("Đã chấm điểm toàn bộ bài làm! Xem chi tiết đáp án bên dưới.");
+        }
+
+        // Chuyển đổi chế độ Luyện tập / Thi thử
+        function setMode(newMode) {
+            if (mode === newMode) return;
+            mode = newMode;
+
+            const btnPractice = document.getElementById('btn-mode-practice');
+            const btnExam = document.getElementById('btn-mode-exam');
+            const timerBox = document.getElementById('timer-box');
+            const statusBadge = document.getElementById('status-badge');
+
+            if (mode === 'practice') {
+                btnPractice.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center gap-1.5";
+                btnExam.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+                timerBox.classList.add('hidden');
+                timerBox.classList.remove('flex');
+                if (timerInterval) clearInterval(timerInterval);
+                statusBadge.textContent = "Đang luyện tập";
+                statusBadge.className = "px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200";
+                showToast("Đã chuyển sang chế độ Luyện tập (hiện đáp án & giải thích ngay khi chọn).");
+            } else {
+                btnExam.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-amber-700 shadow-sm flex items-center gap-1.5";
+                btnPractice.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+                timerBox.classList.remove('hidden');
+                timerBox.classList.add('flex');
+                isSubmitted = false;
+                document.getElementById('result-banner').classList.add('hidden');
+                statusBadge.textContent = "Đang thi thử";
+                statusBadge.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold border border-amber-200";
+                startTimer();
+                showToast("Bắt đầu chế độ Thi thử 45 phút! Đáp án sẽ hiện sau khi bấm Chấm điểm.");
+            }
+            renderAll();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timeLeft = 45 * 60;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitAll();
+                    showToast("Hết thời gian 45 phút! Hệ thống đã tự động nộp bài.");
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer-display').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Chuyển Tab
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600');
+
+            const sections = ['part1', 'part2', 'part3', 'part4'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                if (tabName === 'all' || tabName === sec) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // Modal làm lại / trộn đề
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            closeResetModal();
+            isSubmitted = false;
+            userAnswers = { part1: {}, part2: {}, part3: {} };
+            part3Data.forEach(q => q.checked = false);
+            part4Data.forEach(q => q.isOpen = false);
+            allEssaysVisible = false;
+            document.getElementById('btn-toggle-all-essays').textContent = 'Hiện tất cả đáp án tự luận';
+            document.getElementById('result-banner').classList.add('hidden');
+
+            initShuffledPart1();
+            if (mode === 'exam') {
+                startTimer();
+                document.getElementById('status-badge').textContent = "Đang thi thử";
+            } else {
+                document.getElementById('status-badge').textContent = "Đang luyện tập";
+                document.getElementById('status-badge').className = "px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200";
+            }
+
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast("Đã xáo trộn lại đáp án và làm mới toàn bộ bài ôn tập!");
+        }
+
+        // Toast notification
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        }
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            initShuffledPart1();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
